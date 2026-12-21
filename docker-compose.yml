@@ -10,7 +10,7 @@ services:
     environment:
       # Pastikan variabel lingkungan ini sesuai dengan .env Anda
       # Anda bisa menggunakan file .env terpisah untuk Docker Compose
-      - SECRET_KEY=your_super_secret_key_here
+      - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in .env}
       - MONGODB_CONNECTION_STRING=
       - AZURE_COGNITIVE_SERVICES_KEY=
       - AZURE_COGNITIVE_SERVICES_ENDPOINT=
