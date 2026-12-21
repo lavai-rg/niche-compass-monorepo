@@ -92,7 +92,7 @@ def analyze_product():
 
     return jsonify({"product_analysis": mock_product_data}), 200
 
-@products_bp.route("/<product_id>", methods=["GET"])
+@products_bp.route("/products/<product_id>", methods=["GET"])
 def get_product(product_id):
     # In a real application, you would fetch the product from Cosmos DB
     # product = Product.find_by_id(product_id)

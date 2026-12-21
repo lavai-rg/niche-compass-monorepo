@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiUrl } from '@/lib/api'
 import { Compass, TrendingUp, DollarSign, Users, Target, Loader2, AlertCircle, Palette, BarChart3 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
@@ -21,7 +22,7 @@ const NicheAnalyzer = () => {
     setError(null)
 
     try {
-      const response = await fetch('http://localhost:5000/api/niches/analyze', {
+      const response = await fetch(apiUrl('/api/niches/analyze'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

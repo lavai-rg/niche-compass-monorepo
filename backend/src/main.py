@@ -1,7 +1,7 @@
 import os
 import sys
 import logging
-from flask import Flask, send_from_directory
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 # DON'T CHANGE THIS !!!
@@ -31,7 +31,12 @@ logger = logging.getLogger(__name__)
 
 def create_app():
     """Application factory pattern"""
-    app = Flask(__name__, static_folder="/home/ubuntu/niche-compass-frontend/dist")
+    # Lokasi build frontend. Bisa diubah lewat FRONTEND_DIST_DIR.
+    default_dist = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'dist')
+    )
+    static_dir = os.getenv('FRONTEND_DIST_DIR', default_dist)
+    app = Flask(__name__, static_folder=static_dir)
     
     # Load configuration
     app.config['SECRET_KEY'] = Config.SECRET_KEY
@@ -107,17 +112,29 @@ def create_app():
             }
         }
     
-    # Serve frontend files
+    # Serve frontend files (hanya jika build frontend tersedia)
+    def _frontend_index():
+        index_path = os.path.join(app.static_folder, "index.html")
+        if not os.path.isfile(index_path):
+            return jsonify({
+                'error': 'frontend_not_built',
+                'message': 'Build frontend belum ada. Jalankan "npm run build" di folder frontend, '
+                           'atau jalankan dev server dengan "npm run dev".'
+            }), 404
+        return send_from_directory(app.static_folder, "index.html")
+
     @app.route("/")
     def serve_root():
-        return send_from_directory(app.static_folder, "index.html")
+        return _frontend_index()
 
     @app.route("/<path:path>")
     def serve_static(path):
-        if os.path.exists(os.path.join(app.static_folder, path)):
+        # Jalur API yang tidak dikenal harus mengembalikan JSON, bukan halaman frontend
+        if path == 'api' or path.startswith('api/'):
+            return jsonify({'error': 'not_found', 'message': f'Endpoint /{path} tidak ditemukan'}), 404
+        if os.path.isfile(os.path.join(app.static_folder, path)):
             return send_from_directory(app.static_folder, path)
-        else:
-            return send_from_directory(app.static_folder, "index.html")
+        return _frontend_index()
 
     return app
 
