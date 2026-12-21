@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { apiUrl } from '@/lib/api'
 import { Search, TrendingUp, Target, DollarSign, Lightbulb, Loader2, AlertCircle } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
@@ -32,7 +33,7 @@ const KeywordExplorer = () => {
     setError(null)
 
     try {
-      const response = await fetch('http://localhost:5000/api/keywords/analyze', {
+      const response = await fetch(apiUrl('/api/keywords/analyze'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -48,7 +49,7 @@ const KeywordExplorer = () => {
       setKeywordData(data.keyword_analysis)
 
       // Get suggestions
-      const suggestionsResponse = await fetch('http://localhost:5000/api/keywords/suggestions', {
+      const suggestionsResponse = await fetch(apiUrl('/api/keywords/suggestions'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

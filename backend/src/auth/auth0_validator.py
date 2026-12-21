@@ -144,15 +144,36 @@ def init_auth0_validator(app):
     return auth0_validator
 
 
+def _dev_auth_bypass_enabled():
+    """True hanya jika FLASK_ENV=development dan DEV_AUTH_BYPASS=true diset eksplisit"""
+    return (
+        os.getenv('FLASK_ENV', '').lower() == 'development'
+        and os.getenv('DEV_AUTH_BYPASS', '').lower() == 'true'
+    )
+
+
 def require_auth(f):
     """Decorator untuk endpoint yang memerlukan autentikasi"""
     @wraps(f)
     def decorated(*args, **kwargs):
         if not auth0_validator:
+            # Bypass hanya untuk pengembangan lokal dan harus diaktifkan eksplisit
+            if _dev_auth_bypass_enabled():
+                request.user = {
+                    'sub': 'dev|local',
+                    'email': 'dev@localhost',
+                    'name': 'Local Developer',
+                    'picture': None,
+                    'permissions': [],
+                    'token_payload': {}
+                }
+                return f(*args, **kwargs)
             return jsonify({
                 'error': 'auth_not_configured',
-                'message': 'Sistem autentikasi belum dikonfigurasi'
-            }), 500
+                'message': 'Sistem autentikasi belum dikonfigurasi. Isi AUTH0_DOMAIN dan '
+                           'AUTH0_AUDIENCE, atau set DEV_AUTH_BYPASS=true dengan FLASK_ENV=development '
+                           'untuk pengembangan lokal.'
+            }), 503
         
         token = auth0_validator.get_token_auth_header()
         if not token:

@@ -232,6 +232,8 @@ class TinyCollection:
         
         # Serialize datetime objects
         replacement = self._serialize_datetime(replacement)
+        # TinyDB membuat ID sendiri. ObjectId tidak bisa ditulis sebagai JSON.
+        replacement = {k: v for k, v in replacement.items() if k != '_id'}
         
         if '_id' in filter_query:
             doc_id = self._convert_id(filter_query['_id'])

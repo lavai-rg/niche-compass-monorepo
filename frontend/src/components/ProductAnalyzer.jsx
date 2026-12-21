@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiUrl } from '@/lib/api'
 import { Package, DollarSign, Star, TrendingUp, Users, Loader2, AlertCircle, ExternalLink, Tag, Calendar } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card.jsx'
 import { Button } from '@/components/ui/button.jsx'
@@ -20,7 +21,7 @@ const ProductAnalyzer = () => {
     setError(null)
 
     try {
-      const response = await fetch("http://localhost:5000/api/analyze", {
+      const response = await fetch(apiUrl('/api/analyze'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
