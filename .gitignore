@@ -241,3 +241,6 @@ coverage/
 # 3. Only commit template files (env.template, production.env with placeholder values)
 # 4. Use environment variables in production deployment
 # 5. Keep all secrets secure and rotate regularly
+
+# Local development database (TinyDB)
+backend/data/
